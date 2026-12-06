@@ -1,0 +1,16 @@
+
+langchain
+langchain-community
+langchain-chroma
+langchain-huggingface
+langchain-text-splitters
+langgraph
+sentence-transformers
+transformers
+torch
+datasets
+scikit-learn
+pandas
+python-dotenv
+groq
+langchain-groq
