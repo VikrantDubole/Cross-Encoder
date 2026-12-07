@@ -62,10 +62,6 @@ vector_store = Chroma.from_documents(
 )
 
 # 5. Configure the LLM
-api_key = os.getenv("GROQ_API_KEY")
-
-if not api_key:
-    raise ValueError("GROQ_API_KEY is missing from .env")
 
 def get_ollama_llm():
     return ChatOllama(
@@ -74,7 +70,7 @@ def get_ollama_llm():
         temperature=0.2,
         num_predict=512
     )
-
+llm = get_ollama_llm()
 # llm = ChatGroq(
 #     model="openai/gpt-oss-120b",
 #     temperature=0,
@@ -121,7 +117,7 @@ def answer_question(question):
             doc.metadata["title"] for doc in retrieved_docs
         ]
     }
-
+reranker = None
 def answer_question_reranked(question):
 
     # Retrieve 20 candidate paragraphs using Dense Retrieval
@@ -131,7 +127,10 @@ def answer_question_reranked(question):
     )
 
     # Rerank candidates using the Cross-Encoder
-    reranker = CrossEncoderReranker()
+    global reranker
+
+    if reranker is None:
+        reranker = CrossEncoderReranker()
 
     reranked_docs = reranker.rerank(
         question,
