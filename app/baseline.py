@@ -1,6 +1,6 @@
 
 import os
-
+from langchain_ollama import ChatOllama
 import shutil
 from dotenv import load_dotenv
 from datasets import load_dataset
@@ -9,7 +9,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_groq import ChatGroq
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
-from reranking.cross_encoder import CrossEncoderReranker
+from app.reranking.cross_encoder import CrossEncoderReranker
 
 
 load_dotenv()
@@ -67,11 +67,19 @@ api_key = os.getenv("GROQ_API_KEY")
 if not api_key:
     raise ValueError("GROQ_API_KEY is missing from .env")
 
-llm = ChatGroq(
-    model="openai/gpt-oss-120b",
-    temperature=0,
-    api_key=api_key
-)
+def get_ollama_llm():
+    return ChatOllama(
+        model="qwen2.5:3b",
+        base_url="http://localhost:11434",
+        temperature=0.2,
+        num_predict=512
+    )
+
+# llm = ChatGroq(
+#     model="openai/gpt-oss-120b",
+#     temperature=0,
+#     api_key=api_key
+# )
 
 # 6. Answer generation prompt
 prompt = ChatPromptTemplate.from_template("""
@@ -88,32 +96,31 @@ Question:
 
 Answer:
 """)
-reranker = CrossEncoderReranker()
+
 def answer_question(question):
-    candidate_docs = vector_store.similarity_search(
+
+    # Dense retrieval only — no reranking
+    retrieved_docs = vector_store.similarity_search(
         question,
-        k=20
-    )
-    reranked_docs = reranker.rerank(
-        question,
-        candidate_docs,
-        top_k=5
+        k=5
     )
 
     context = "\n\n".join(
         f"Source: {doc.metadata['title']}\n{doc.page_content}"
-        for doc in reranked_docs
+        for doc in retrieved_docs
     )
 
     response = (prompt | llm).invoke({
         "context": context,
         "question": question
     })
+
     return {
         "answer": response.content,
-        "sources": [doc.metadata["title"] for doc in reranked_docs]
+        "sources": [
+            doc.metadata["title"] for doc in retrieved_docs
+        ]
     }
-
 
 def answer_question_reranked(question):
 
@@ -162,7 +169,8 @@ if __name__ == "__main__":
     print("EXPECTED ANSWER:", sample["answer"])
     print("SUPPORTING FACTS:", sample["supporting_facts"])
 
-    result = answer_question_reranked(sample["question"])
+    #result = answer_question_reranked(sample["question"])
+    result = answer_question(sample["question"])
 
     print("\nGENERATED ANSWER:", result["answer"])
     print("\nRETRIEVED SOURCES:")

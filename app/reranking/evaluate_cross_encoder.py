@@ -1,7 +1,7 @@
 
+import os
 import json
 import torch
-
 from sentence_transformers import CrossEncoder
 from sklearn.metrics import (
     accuracy_score,
@@ -13,9 +13,9 @@ from sklearn.metrics import (
 
 PRETRAINED_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 FINE_TUNED_MODEL = "models/fine_tuned_cross_encoder"
+VALIDATION_FILE = "app/data/validation.json"
 
-VALIDATION_FILE = "data/validation.json"
-
+OUTPUT_DIR = "evaluation_results"
 BATCH_SIZE = 4
 MAX_LENGTH = 256
 THRESHOLD = 0.5
@@ -30,7 +30,10 @@ def load_validation_data():
         for item in data
     ]
 
-    labels = [int(item["label"]) for item in data]
+    labels = [
+        int(item["label"])
+        for item in data
+    ]
 
     return pairs, labels
 
@@ -38,10 +41,12 @@ def load_validation_data():
 def evaluate_model(model_name, pairs, labels):
     print(f"\nEvaluating: {model_name}")
 
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
     model = CrossEncoder(
         model_name,
         max_length=MAX_LENGTH,
-        device="cuda" if torch.cuda.is_available() else "cpu"
+        device=device
     )
 
     scores = model.predict(
@@ -68,39 +73,55 @@ def evaluate_model(model_name, pairs, labels):
         )
     }
 
-    print(classification_report(
+    report = classification_report(
         labels,
         predictions,
         target_names=["Irrelevant", "Relevant"],
         zero_division=0
-    ))
+    )
+
+    print(report)
 
     del model
+
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-    return results
+    return results, report
 
 
 if __name__ == "__main__":
 
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
     print("Loading validation data...")
+
     pairs, labels = load_validation_data()
 
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
     print("Total validation pairs:", len(pairs))
-    print("GPU:", torch.cuda.get_device_name(0)
-          if torch.cuda.is_available() else "CPU")
+    print("Device:", device)
 
-    pretrained_results = evaluate_model(
-        PRETRAINED_MODEL, pairs, labels
+    if torch.cuda.is_available():
+        print("GPU:", torch.cuda.get_device_name(0))
+
+    # Evaluate pretrained model
+    pretrained_results, pretrained_report = evaluate_model(
+        PRETRAINED_MODEL,
+        pairs,
+        labels
     )
 
-    fine_tuned_results = evaluate_model(
-        FINE_TUNED_MODEL, pairs, labels
+    # Evaluate fine-tuned model
+    fine_tuned_results, fine_tuned_report = evaluate_model(
+        FINE_TUNED_MODEL,
+        pairs,
+        labels
     )
 
+    # Display comparison
     print("\n========== MODEL COMPARISON ==========")
-
     print(f"{'Metric':<15} {'Pretrained':<15} {'Fine-tuned':<15}")
 
     for metric in ["accuracy", "precision", "recall", "f1"]:
@@ -110,4 +131,43 @@ if __name__ == "__main__":
             f"{fine_tuned_results[metric]:<15.4f}"
         )
 
+    # Save comparison results
+    comparison = {
+        "pretrained_model": PRETRAINED_MODEL,
+        "fine_tuned_model": FINE_TUNED_MODEL,
+        "validation_file": VALIDATION_FILE,
+        "validation_pairs": len(pairs),
+        "device": device,
+        "batch_size": BATCH_SIZE,
+        "max_length": MAX_LENGTH,
+        "threshold": THRESHOLD,
+        "pretrained_results": pretrained_results,
+        "fine_tuned_results": fine_tuned_results
+    }
+
+    comparison_path = os.path.join(
+        OUTPUT_DIR,
+        "cross_encoder_comparison.json"
+    )
+
+    with open(comparison_path, "w", encoding="utf-8") as file:
+        json.dump(comparison, file, indent=4)
+
+    # Save detailed classification reports
+    report_path = os.path.join(
+        OUTPUT_DIR,
+        "cross_encoder_classification_report.txt"
+    )
+
+    with open(report_path, "w", encoding="utf-8") as file:
+        file.write("PRETRAINED MODEL\n")
+        file.write("==============================\n")
+        file.write(pretrained_report)
+
+        file.write("\n\nFINE-TUNED MODEL\n")
+        file.write("==============================\n")
+        file.write(fine_tuned_report)
+
     print("\nEvaluation complete!")
+    print(f"Comparison saved to: {comparison_path}")
+    print(f"Classification reports saved to: {report_path}")
