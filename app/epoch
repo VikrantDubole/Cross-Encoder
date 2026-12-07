@@ -1,0 +1,30 @@
+Loading weights: 100%|██████████████████████████████████| 105/105 [00:00<00:00, 749.91it/s]
+Starting fine-tuning...
+GPU: NVIDIA GeForce GTX 1650
+Starting fine-tuning...
+{'loss': '0.5628', 'grad_norm': '19.47', 'learning_rate': '8.927e-06', 'epoch': '0.04471'} 
+{'loss': '0.4666', 'grad_norm': '0.2648', 'learning_rate': '1.787e-05', 'epoch': '0.08941'}
+{'loss': '0.403', 'grad_norm': '22.5', 'learning_rate': '1.924e-05', 'epoch': '0.1341'}    
+{'loss': '0.4022', 'grad_norm': '6.084', 'learning_rate': '1.825e-05', 'epoch': '0.1788'}  
+{'loss': '0.372', 'grad_norm': '10.7', 'learning_rate': '1.726e-05', 'epoch': '0.2235'}    
+{'loss': '0.369', 'grad_norm': '0.9273', 'learning_rate': '1.626e-05', 'epoch': '0.2682'}  
+{'loss': '0.3501', 'grad_norm': '58.54', 'learning_rate': '1.527e-05', 'epoch': '0.3129'}  
+{'loss': '0.3798', 'grad_norm': '0.9544', 'learning_rate': '1.428e-05', 'epoch': '0.3577'} 
+{'loss': '0.3594', 'grad_norm': '0.08279', 'learning_rate': '1.328e-05', 'epoch': '0.4024'}
+{'loss': '0.3338', 'grad_norm': '19.48', 'learning_rate': '1.229e-05', 'epoch': '0.4471'}  
+{'loss': '0.2911', 'grad_norm': '1.639', 'learning_rate': '1.129e-05', 'epoch': '0.4918'}  
+{'loss': '0.3013', 'grad_norm': '28.94', 'learning_rate': '1.03e-05', 'epoch': '0.5365'}   
+{'loss': '0.3212', 'grad_norm': '0.09017', 'learning_rate': '9.308e-06', 'epoch': '0.5812'}
+{'loss': '0.3197', 'grad_norm': '0.05068', 'learning_rate': '8.314e-06', 'epoch': '0.6259'}
+{'loss': '0.3249', 'grad_norm': '0.2567', 'learning_rate': '7.32e-06', 'epoch': '0.6706'}  
+{'loss': '0.2906', 'grad_norm': '10.81', 'learning_rate': '6.327e-06', 'epoch': '0.7153'}  
+{'loss': '0.3294', 'grad_norm': '0.2298', 'learning_rate': '5.333e-06', 'epoch': '0.76'}   
+{'loss': '0.3167', 'grad_norm': '55.1', 'learning_rate': '4.34e-06', 'epoch': '0.8047'}    
+{'loss': '0.2919', 'grad_norm': '0.02582', 'learning_rate': '3.346e-06', 'epoch': '0.8494'}
+{'loss': '0.3076', 'grad_norm': '0.9161', 'learning_rate': '2.353e-06', 'epoch': '0.8941'} 
+{'loss': '0.2833', 'grad_norm': '0.05269', 'learning_rate': '1.359e-06', 'epoch': '0.9388'}
+{'loss': '0.3295', 'grad_norm': '0.6632', 'learning_rate': '3.656e-07', 'epoch': '0.9835'} 
+100%|████████████████████████████████████████████████| 11184/11184 [13:52<00:00,  2.81it/s]Epoch: 1.0 | Steps: 11184 | Validation score: 0.8942
+Writing model shards: 100%|██████████████████████████████████| 1/1 [00:00<00:00,  1.79it/s]
+{'train_runtime': '853.4', 'train_samples_per_second': '52.42', 'train_steps_per_second': '13.11', 'train_loss': '0.3477', 'epoch': '1'}
+100%|████████████████████████████████████████████████| 11184/11184 [14:13<00:00, 13.10it/s]

@@ -1,6 +1,7 @@
 
 import os
 import json
+import matplotlib.pyplot as plt
 import torch
 from sentence_transformers import CrossEncoder
 from sklearn.metrics import (
@@ -10,12 +11,15 @@ from sklearn.metrics import (
     f1_score,
     classification_report
 )
+from pathlib import Path
+PROJECT_DIR = Path(__file__).resolve().parents[1]
 
 PRETRAINED_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-FINE_TUNED_MODEL = "models/fine_tuned_cross_encoder"
-VALIDATION_FILE = "app/data/validation.json"
+FINE_TUNED_MODEL = PROJECT_DIR / "models" / "fine_tuned_cross_encoder"
+VALIDATION_FILE = PROJECT_DIR / "data" / "validation.json"
+OUTPUT_DIR = PROJECT_DIR / "results"
 
-OUTPUT_DIR = "evaluation_results"
+OUTPUT_DIR = PROJECT_DIR / "results"
 BATCH_SIZE = 4
 MAX_LENGTH = 256
 THRESHOLD = 0.5
@@ -92,7 +96,7 @@ def evaluate_model(model_name, pairs, labels):
 
 if __name__ == "__main__":
 
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     print("Loading validation data...")
 
@@ -133,9 +137,10 @@ if __name__ == "__main__":
 
     # Save comparison results
     comparison = {
-        "pretrained_model": PRETRAINED_MODEL,
-        "fine_tuned_model": FINE_TUNED_MODEL,
-        "validation_file": VALIDATION_FILE,
+
+    "pretrained_model": str(PRETRAINED_MODEL),
+    "fine_tuned_model": str(FINE_TUNED_MODEL),
+    "validation_file": str(VALIDATION_FILE),
         "validation_pairs": len(pairs),
         "device": device,
         "batch_size": BATCH_SIZE,
@@ -145,19 +150,13 @@ if __name__ == "__main__":
         "fine_tuned_results": fine_tuned_results
     }
 
-    comparison_path = os.path.join(
-        OUTPUT_DIR,
-        "cross_encoder_comparison.json"
-    )
+    comparison_path = OUTPUT_DIR / "cross_encoder_comparison.json"
 
     with open(comparison_path, "w", encoding="utf-8") as file:
         json.dump(comparison, file, indent=4)
 
     # Save detailed classification reports
-    report_path = os.path.join(
-        OUTPUT_DIR,
-        "cross_encoder_classification_report.txt"
-    )
+    report_path = OUTPUT_DIR / "cross_encoder_classification_report.txt"
 
     with open(report_path, "w", encoding="utf-8") as file:
         file.write("PRETRAINED MODEL\n")
@@ -171,3 +170,67 @@ if __name__ == "__main__":
     print("\nEvaluation complete!")
     print(f"Comparison saved to: {comparison_path}")
     print(f"Classification reports saved to: {report_path}")
+    # Generate model comparison graphs
+    metrics = ["accuracy", "precision", "recall", "f1"]
+
+    pretrained_values = [
+        pretrained_results[metric] for metric in metrics
+    ]
+
+    fine_tuned_values = [
+        fine_tuned_results[metric] for metric in metrics
+    ]
+
+    # Graph 1: All evaluation metrics
+    x = range(len(metrics))
+    width = 0.35
+
+    plt.figure(figsize=(10, 6))
+
+    plt.bar(
+        [i - width / 2 for i in x],
+        pretrained_values,
+        width,
+        label="Pretrained"
+    )
+
+    plt.bar(
+        [i + width / 2 for i in x],
+        fine_tuned_values,
+        width,
+        label="Fine-tuned"
+    )
+
+    plt.xticks(list(x), [metric.upper() for metric in metrics])
+    plt.ylabel("Score")
+    plt.ylim(0, 1)
+    plt.title("Pretrained vs Fine-Tuned Cross-Encoder")
+    plt.legend()
+    plt.grid(axis="y", alpha=0.3)
+    plt.tight_layout()
+
+    metrics_graph_path = OUTPUT_DIR / "model_metrics_comparison.png"
+    plt.savefig(metrics_graph_path, dpi=300)
+    plt.close()
+
+    # Graph 2: F1 comparison
+    plt.figure(figsize=(7, 5))
+
+    plt.bar(
+        ["Pretrained", "Fine-tuned"],
+        [pretrained_results["f1"], fine_tuned_results["f1"]]
+    )
+
+    plt.ylabel("F1 Score")
+    plt.ylim(0, 1)
+    plt.title("F1 Score Improvement")
+    plt.grid(axis="y", alpha=0.3)
+    plt.tight_layout()
+
+    f1_graph_path = OUTPUT_DIR / "model_f1_comparison.png"
+    plt.savefig(f1_graph_path, dpi=300)
+    plt.close()
+
+    print("\nGraphs saved:")
+    print(metrics_graph_path)
+    print(f1_graph_path)

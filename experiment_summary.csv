@@ -1,0 +1,3 @@
+strategy,exact_match,answer_f1,avg_latency
+Dense + Fine-Tuned Cross-Encoder,0.0,10.182411928652659,3.086954108000027
+Dense RAG,1.0,11.81559971187804,3.743043476000166

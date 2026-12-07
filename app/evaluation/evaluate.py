@@ -110,6 +110,19 @@ def summarize_results(results):
 
 if __name__ == "__main__":
 
+    # Warm up both models before measuring latency
+    print("\n========== MODEL WARM-UP ==========")
+
+    warmup_question = dataset[0]["question"]
+
+    print("Warming up Ollama LLM...")
+    answer_question(warmup_question)
+
+    print("Warming up Fine-Tuned Cross-Encoder...")
+    answer_question_reranked(warmup_question)
+
+    print("Warm-up completed. Starting timed evaluation.")
+
     print("\n========== EXPERIMENT A ==========")
     results_a = evaluate_strategy(
         "Dense RAG",
@@ -126,13 +139,11 @@ if __name__ == "__main__":
 
     summary = summarize_results(all_results)
 
-    # Save individual question results
     pd.DataFrame(all_results).to_csv(
         "experiment_results.csv",
         index=False
     )
 
-    # Save aggregate comparison
     summary.to_csv(
         "experiment_summary.csv",
         index=False
@@ -140,3 +151,4 @@ if __name__ == "__main__":
 
     print("\nEvaluation completed.")
     print("Results saved to CSV files.")
+

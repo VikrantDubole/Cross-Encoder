@@ -2,7 +2,10 @@
 from datasets import load_dataset
 import json
 import os
+from pathlib import Path
 
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_DIR / "data"
 
 def prepare_pairs(dataset):
     pairs = []
@@ -58,13 +61,19 @@ if __name__ == "__main__":
 
     os.makedirs("data", exist_ok=True)
 
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
     for filename, pairs in [
         ("train.json", train_pairs),
         ("validation.json", validation_pairs),
         ("test.json", test_pairs)
     ]:
-        with open(f"data/{filename}", "w", encoding="utf-8") as file:
+        output_path = DATA_DIR / filename
+
+        with open(output_path, "w", encoding="utf-8") as file:
             json.dump(pairs, file, ensure_ascii=False)
+
+        print(f"Saved: {output_path}")
 
     print("\nData preparation complete!")
     print("Training pairs:", len(train_pairs))

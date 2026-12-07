@@ -14,3 +14,4 @@ pandas
 python-dotenv
 groq
 langchain-groq
+matplotlib
