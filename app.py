@@ -1,7 +1,9 @@
 
+import spaces
 import gradio as gr
 
 
+@spaces.GPU(duration=30)
 def process_question(question):
     if not question or not question.strip():
         return "Please enter a question."

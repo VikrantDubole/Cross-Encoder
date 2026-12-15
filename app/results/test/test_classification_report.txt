@@ -1,0 +1,22 @@
+PRETRAINED MODEL
+========================================
+              precision    recall  f1-score   support
+
+  Irrelevant       0.93      0.74      0.82      3963
+    Relevant       0.43      0.77      0.55      1000
+
+    accuracy                           0.75      4963
+   macro avg       0.68      0.76      0.69      4963
+weighted avg       0.83      0.75      0.77      4963
+
+
+FINE-TUNED MODEL
+========================================
+              precision    recall  f1-score   support
+
+  Irrelevant       0.94      0.97      0.95      3963
+    Relevant       0.85      0.75      0.80      1000
+
+    accuracy                           0.92      4963
+   macro avg       0.89      0.86      0.88      4963
+weighted avg       0.92      0.92      0.92      4963

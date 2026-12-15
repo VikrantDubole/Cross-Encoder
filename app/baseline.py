@@ -96,7 +96,7 @@ Answer:
 def answer_question(question):
 
     # Dense retrieval only — no reranking
-    retrieved_docs = vector_store.similarity_search(
+    retrieved_docs = vector_store.max_marginal_relevance_search(
         question,
         k=5
     )
@@ -121,7 +121,7 @@ reranker = None
 def answer_question_reranked(question):
 
     # Retrieve 20 candidate paragraphs using Dense Retrieval
-    candidate_docs = vector_store.similarity_search(
+    candidate_docs = vector_store.max_marginal_relevance_search(
         question,
         k=20
     )

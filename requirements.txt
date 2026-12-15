@@ -16,3 +16,4 @@ groq
 langchain-groq
 matplotlib
 gradio
+spaces
